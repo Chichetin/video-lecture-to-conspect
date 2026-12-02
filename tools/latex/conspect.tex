@@ -61,6 +61,8 @@
 \newunicodechar{α}{\texorpdfstring{\ensuremath{\alpha}}{α}}
 \newunicodechar{β}{\texorpdfstring{\ensuremath{\beta}}{β}}
 \newunicodechar{λ}{\texorpdfstring{\ensuremath{\lambda}}{λ}}
+\newunicodechar{τ}{\texorpdfstring{\ensuremath{\tau}}{τ}}
+\newunicodechar{∝}{\texorpdfstring{\ensuremath{\propto}}{∝}}
 \newunicodechar{ᵀ}{\texorpdfstring{\ensuremath{^{\mathsf{T}}}}{ᵀ}}
 \usepackage{hyperref}
 \hypersetup{colorlinks=true,linkcolor=accent,urlcolor=accent,linktoc=all,
@@ -148,9 +150,9 @@ $endif$
 \titlecontents{subsection}[2.4em]{\tocsubfont}
   {}{}{\titlerule*[0.7pc]{.}\contentspage}
 \makeatletter
-\newcommand{\tocmetadef}[3]{\expandafter\gdef\csname tocmeta@#1\endcsname{#2\enspace #3}}
+\newcommand{\tocmetadef}[3]{\expandafter\gdef\csname tocmeta@#1\endcsname{\ifstrempty{#2}{}{\playicon\ #2\enspace}#3}}
 \newcommand{\tocmeta}[1]{\ifcsname tocmeta@#1\endcsname
-  {\mdseries\footnotesize\color{muted}\playicon\ \csname tocmeta@#1\endcsname}\fi}
+  {\mdseries\footnotesize\color{muted}\csname tocmeta@#1\endcsname}\fi}
 \makeatother
 \newcommand{\tocvideo}[2]{} % obsolete .toc entries from older builds
 % The TOC must stay on one page: typeset the .toc (from the previous pass) into a box and,
@@ -187,6 +189,9 @@ $endif$
     {\sffamily\small\playicon\ \textcolor{accent}{\bfseries #1}};%
   \hspace{0.6em}{\sffamily\small\color{muted}#2}\par\medskip
   \protected@write\@auxout{}{\string\tocmetadef{\thesection}{#1}{#2}}}
+\newcommand{\slidesmeta}[1]{\par\noindent
+  {\sffamily\small\color{muted}#1}\par\medskip
+  \protected@write\@auxout{}{\string\tocmetadef{\thesection}{}{#1}}}
 \makeatother
 
 % inline labels

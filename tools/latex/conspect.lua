@@ -353,6 +353,7 @@ local function structure(doc)
     blocks[i] = walk_block(blocks[i], {
      -- bold questions in Q&A boxes are not definitions (they may go on after "?": "**Вопрос? Пояснение.**")
      Div = function(d) if d.classes:includes('qa') then return d, false end end,
+     Figure = function(f) return f, false end,
      Strong = function(st)
       local s = pandoc.utils.stringify(st)
       if s:match('%?%s*$') then return nil end  -- bold questions outside Q&A boxes are not definitions either
@@ -382,7 +383,8 @@ local function structure(doc)
         return p
       end
     end
-    blocks[i] = walk_block(blocks[i], { Para = para, Plain = para })
+    -- figure captions are not text: a label there breaks \caption (moving argument)
+    blocks[i] = walk_block(blocks[i], { Para = para, Plain = para, Figure = function(f) return f, false end })
   end
 
   -- 4. glossary: link terms, add "Впервые" column
@@ -409,6 +411,18 @@ local function structure(doc)
     -- the glossary is long and its rows are short: tighter rows than the body tables
     blocks[gl_table_idx] = pandoc.Div({ pandoc.RawBlock('latex', '{\\renewcommand{\\arraystretch}{1.04}'),
                                         tbl, pandoc.RawBlock('latex', '}') })
+  end
+
+  -- A slide-only section has a range in italics directly below its heading.
+  for i = first or 1, last do
+    local h, p = blocks[i], blocks[i + 1]
+    if first and h.t == 'Header' and h.level == blocks[first].level and p and p.t == 'Para'
+      and #p.content == 1 and p.content[1].t == 'Emph' then
+      local slide_range = pandoc.utils.stringify(p)
+      if slide_range:match('^Слайды %d+–%d+$') then
+        blocks[i + 1] = raw('\\slidesmeta{' .. tex_escape(slide_range) .. '}')
+      end
+    end
   end
 
   -- 5. TOC page before the first numbered section
